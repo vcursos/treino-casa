@@ -37,6 +37,20 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 .musculo{display:flex;gap:12px;align-items:center;background:#450a0a;border:1px solid #991b1b;border-radius:12px;padding:8px 12px;margin:0 0 8px}
 .musculo svg{height:96px;width:auto;flex:none}
 .musculo b{color:#fca5a5}.musculo .vista{color:#fca5a5;font-size:12px;font-weight:800;letter-spacing:.04em}
+.b-sembanco{background:#14532d;color:#bbf7d0}
+.fotos img{cursor:zoom-in}
+.sembanco{background:#052e16;border:1px solid #166534;border-radius:12px;padding:8px 12px;margin:8px 0;color:#bbf7d0}
+#lightbox{position:fixed;inset:0;background:rgba(2,6,23,.96);z-index:50;display:none;flex-direction:column}
+#lightbox.open{display:flex}
+#lbTop{display:flex;gap:8px;align-items:center;padding:12px}
+#lbTop b{flex:1;font-size:17px}
+#lbTop button{min-height:44px;padding:8px 14px}
+#lbBody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px 20px;text-align:center}
+#lbImgs{transform-origin:top center;margin:auto;max-width:900px}
+#lbImgs figure{margin:0 0 14px}
+#lbImgs img{width:100%;height:auto;display:block;border-radius:14px;background:#fff}
+#lbImgs figcaption{color:#93c5fd;font-weight:800;margin-top:4px;letter-spacing:.04em}
+#lbNote{color:#bbf7d0;max-width:900px;margin:8px auto;text-align:left}
 .goal{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #334155}.goal span{flex:1}.goal.done span{text-decoration:line-through;color:#94a3b8}
 </style>
 </head>
@@ -135,6 +149,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
  <div class="card"><h2>Instalar no celular</h2><p>No Chrome/Android: menu ⋮ → “Adicionar à tela inicial / Instalar app”. No iPhone/Safari: Compartilhar → “Adicionar à Tela de Início”.</p></div>
 </section>
 </main>
+<div id="lightbox" role="dialog" aria-label="Foto ampliada do exercício">
+ <div id="lbTop"><b id="lbTitle"></b><button class="sec" id="lbMinus" aria-label="Diminuir">−</button><button class="sec" id="lbPlus" aria-label="Ampliar">+</button><button id="lbClose" aria-label="Fechar">✕ Fechar</button></div>
+ <div id="lbBody"><div id="lbImgs"></div><p id="lbNote"></p><p class="muted">Toque fora das fotos ou no ✕ para fechar. Use + / − ou junte/afaste dois dedos para ampliar.</p></div>
+</div>
 <nav>
  <button data-tab="treino" class="on">🏋️<br>Treino</button>
  <button data-tab="objetivos">🎯<br>Objetivos</button>
@@ -184,7 +202,7 @@ const EX={
  flexaoDiamante:{n:'Flexão diamante',m:'Tríceps/peito',d:'Mãos juntas sob o peito formando um losango. Desça controlado e empurre, cotovelos perto do corpo.',a:'Joelhos no chão = mais fácil.'},
  flexaoPike:{n:'Flexão pike',m:'Ombros (deltoides)',d:'Quadril bem alto, corpo em V invertido. Desça a cabeça em direção ao chão entre as mãos e empurre.',a:'Pés numa cadeira = mais difícil.'},
  superHomem:{n:'Super-homem no chão',m:'Lombar/glúteos',d:'Deitado de barriga para baixo, eleve braços e pernas ao mesmo tempo, segure 2-3s e desça. Anote segundos ou repetições.',a:'Elevar só braços ou só pernas = mais fácil.'},
- barraFixa:{n:'Barra fixa (ou puxada com elástico)',m:'Costas/bíceps',d:'Se tiver barra: puxe o queixo acima dela e desça controlado. Sem barra, faça a puxada com elástico preso alto na porta.',a:'Elástico preso alto simula a barra em casa.'},
+ barraFixa:{n:'Puxada com elástico (simula barra fixa)',m:'Costas/bíceps',d:'Se tiver barra: puxe o queixo acima dela e desça controlado. Sem barra, faça a puxada com elástico preso alto na porta.',a:'Elástico preso alto simula a barra em casa.'},
  elevacaoGemeos:{n:'Elevação de gêmeos (panturrilha)',m:'Panturrilhas',d:'Suba na ponta dos pés, pause 1s no topo e desça devagar até alongar. Segure halteres ou elástico para dificultar.',a:'Uma perna só = mais difícil.'},
  extensaoTricepsHalter:{n:'Extensão de tríceps com halter',m:'Tríceps',d:'Um halter com as duas mãos atrás da cabeça, cotovelos apontando para a frente. Estenda para cima e desça devagar.',a:'Alternativa elástico: extensão acima da cabeça pisando no elástico.'},
  agachamentoElastico:{n:'Agachamento com elástico',m:'Pernas/glúteos',d:'Pise no elástico com os dois pés e leve as pontas aos ombros. Agache como sentar numa cadeira e suba empurrando o chão.',a:'Elástico mais curto/forte = mais carga.'},
@@ -248,8 +266,53 @@ function diagramaMusculo(id){const[zona,vista]=zonaMusculo(id);
   pernas:'<rect x="16" y="66" width="11" height="24" rx="5"/><rect x="33" y="66" width="11" height="24" rx="5"/>',
   panturrilha:'<ellipse cx="21" cy="98" rx="5" ry="9"/><ellipse cx="39" cy="98" rx="5" ry="9"/>'};
  return `<div class="musculo"><svg viewBox="0 0 60 112" role="img" aria-label="Músculo trabalhado: ${EX[id].m}"><g fill="#64748b"><circle cx="30" cy="11" r="8"/><path d="M18 22 L42 22 L39 58 L21 58 Z"/><path d="M18 24 L8 52 L13 55 L20 34 Z"/><path d="M42 24 L52 52 L47 55 L40 34 Z"/><path d="M21 58 L28 58 L27 106 L20 106 Z"/><path d="M32 58 L39 58 L40 106 L33 106 Z"/></g><g fill="#ef4444">${Z[zona]||''}</g></svg><div><div class="vista">${vista==='costas'?'VISTA DE COSTAS':'VISTA DE FRENTE'} · EM VERMELHO</div><b>🎯 Músculo trabalhado: ${EX[id].m}</b><div class="muted">É essa parte que tem de sentir trabalhar. Compare com as fotos: início → fim.</div></div></div>`}
+// Adaptação sem banco: nenhum exercício exige banco/mesa — chão, parede, cadeira firme ou em pé.
+const SEM_BANCO={
+ crucifixoChao:'Sem banco: faça deitado no chão, como no nome — a foto mostra banco, mas o movimento é o mesmo no chão; desça até os cotovelos quase tocarem o chão.',
+ supinoFechado:'Sem banco: faça deitado no chão com os halteres juntos sobre o peito — a foto mostra banco, ignore o banco.',
+ supinoElastico:'Sem banco: elástico atrás das costas, em pé ou deitado no chão — a foto mostra banco, ignore o banco.',
+ mergulhoCadeira:'Sem banco: use uma cadeira firme encostada na parede (ou a borda do sofá/cama firme), como na instrução.',
+ remadaSerrote:'Sem banco: apoie a mão livre numa cadeira firme — a foto apoia num banco, a cadeira faz o mesmo papel.',
+ roscaConcentrada:'Sem banco: sentado numa cadeira firme, cotovelo apoiado na coxa.',
+ tricepsFrances:'Sem banco: em pé ou sentado numa cadeira firme, halter atrás da cabeça.',
+ tricepsTesta:'Sem banco: deitado no chão, desça os halteres ao lado da cabeça.',
+ elevacaoQuadrilCadeira:'Sem banco: costas apoiadas na borda de uma cadeira firme encostada na parede — ou faça a ponte no chão. A foto usa banco e barra; em casa é cadeira + halter no quadril.',
+ supinoPonte:'Sem banco: deitado no chão com o quadril elevado em ponte — a foto mostra barra, em casa são halteres.',
+ paralelasElastico:'Sem paralelas/banco: elástico preso alto na porta, como na instrução; ou mergulho na cadeira.',
+ puxadaElastico:'Sem máquina/banco: elástico preso alto na porta, de joelhos ou sentado no chão.',
+ facePull:'Sem máquina: elástico preso na altura do rosto (porta).',
+ aberturaElastico:'Sem máquina: elástico acima dos joelhos, em pé ou deitado de lado no chão.',
+ terraSumo:'Sem barra: um halter entre as pernas segurado com as duas mãos, em pé no chão.',
+ flexaoPike:'Sem parede de apoio para as mãos: quadril alto em V no chão, como na instrução — a foto é a versão avançada.',
+ barraFixa:'Sem barra: faça a puxada com elástico preso alto na porta — ninguém precisa de barra nem banco.',
+ bulgaro:'Sem banco: pé de trás apoiado numa cadeira firme; sem cadeira, afundo parado no chão.',
+ remadaElastico:'Sem banco: elástico preso na porta ou sob os pés, em pé ou sentado no chão.',
+ remadaBarraElastico:'Sem banco: em pé, tronco inclinado, elástico sob os pés preso ao cabo de vassoura.',
+ roscaElastico:'Sem banco: em pé pisando no elástico — a foto mostra halter, o movimento é o mesmo.',
+ tricepsElastico:'Sem banco: em pé, elástico preso alto na porta, cotovelos fixos ao lado do corpo.',
+ stiffElastico:'Sem banco: em pé pisando no elástico, quadril para trás.',
+ desenvolvimento:'Sem banco: em pé ou sentado numa cadeira firme.',
+ flexaoPesElevados:'Sem banco: pés apoiados numa cadeira firme ou no sofá.'};
 function foto(id){const f=FOTO[id];if(!f)return diagramaMusculo(id);
- return `<div class="foto">${diagramaMusculo(id)}<div class="fotos"><figure><img src="img/${f}/0.svg" alt="${EX[id].n} — posição inicial" loading="lazy"><figcaption>1 · INÍCIO</figcaption></figure><div class="seta">➜</div><figure><img src="img/${f}/1.svg" alt="${EX[id].n} — posição final" loading="lazy"><figcaption>2 · FIM</figcaption></figure></div><p>📸 Veja as duas posições e repita o movimento devagar, controlado.${FOTO_APROX.has(id)?' Foto de movimento equivalente (equipamento pode diferir do seu).':''}</p></div>`}
+ const adapt=SEM_BANCO[id]?`<div class="sembanco">🚫 <b>Sem banco:</b> ${SEM_BANCO[id].replace(/^Sem [^:]+: /,'')}</div>`:'';
+ return `<div class="foto">${diagramaMusculo(id)}<div class="fotos"><figure><img src="img/${f}/0.svg" alt="${EX[id].n} — posição inicial" loading="lazy" onclick="abrirFoto('${id}')" title="Toque para ampliar"><figcaption>1 · INÍCIO</figcaption></figure><div class="seta">➜</div><figure><img src="img/${f}/1.svg" alt="${EX[id].n} — posição final" loading="lazy" onclick="abrirFoto('${id}')" title="Toque para ampliar"><figcaption>2 · FIM</figcaption></figure></div><p>🔍 Toque numa foto para ampliar. Repita o movimento devagar, controlado.${FOTO_APROX.has(id)?' Foto de movimento equivalente (equipamento pode diferir do seu).':''}</p>${adapt}</div>`}
+// Lightbox: foto grande em tela cheia, início/fim, zoom +/− e pinça
+let lbZoom=1;
+function lbAplicarZoom(){$('#lbImgs').style.transform=`scale(${lbZoom})`;$('#lbImgs').style.marginBottom=(lbZoom>1?($('#lbImgs').offsetHeight*(lbZoom-1))+'px':'0')}
+window.abrirFoto=id=>{const f=FOTO[id];if(!f)return;lbZoom=1;
+ $('#lbTitle').textContent=EX[id].n;
+ $('#lbImgs').innerHTML=`<figure><img src="img/${f}/0.svg" alt="${EX[id].n} — posição inicial"><figcaption>1 · INÍCIO</figcaption></figure><figure><img src="img/${f}/1.svg" alt="${EX[id].n} — posição final"><figcaption>2 · FIM</figcaption></figure>`;
+ $('#lbNote').innerHTML=(SEM_BANCO[id]?`🚫 <b>${SEM_BANCO[id]}</b><br>`:'')+EX[id].d;
+ $('#lightbox').classList.add('open');$('#lbBody').scrollTop=0;lbAplicarZoom()};
+function fecharFoto(){$('#lightbox').classList.remove('open')}
+$('#lbClose').onclick=fecharFoto;
+$('#lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox'||e.target.id==='lbBody')fecharFoto()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharFoto()});
+$('#lbPlus').onclick=()=>{lbZoom=Math.min(3,lbZoom+.25);lbAplicarZoom()};
+$('#lbMinus').onclick=()=>{lbZoom=Math.max(.6,lbZoom-.25);lbAplicarZoom()};
+let pinchD=0;
+$('#lbBody').addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinchD){lbZoom=Math.max(.6,Math.min(3,lbZoom*d/pinchD));lbAplicarZoom()}pinchD=d;e.preventDefault()}},{passive:false});
+$('#lbBody').addEventListener('touchend',()=>pinchD=0);
 PLANS.links={n:'⭐ Treinos extras',d:'Dias extras: elásticos, glúteos, corpo inteiro, peito completo, peito iniciante com halteres em circuito (20s de trabalho, 15s para trocar, 1min entre voltas), equivalentes casa vs academia e sem equipamento. Use o seletor Halteres/Elásticos/Ambos para trocar as versões. Cada exercício tem foto real de execução (início → fim).',days:{
  'Elásticos · Parte de cima':[['supinoElastico',3,'10-15',60],['remadaElastico',3,'12-15',60],['desenvolvimentoElastico',3,'10-12',60],['elevacaoLateralElastico',3,'12-15',45],['roscaElastico',3,'12-15',45],['paralelasElastico',3,'8-12',60]],
  'Elásticos · Glúteos':[['ponteElastico',4,'12-20',60],['agachamentoElastico',3,'12-15',60],['coiceElastico',3,'12/lado',45],['aberturaElastico',3,'12/lado',45],['stiffElastico',3,'12-15',60]],
@@ -278,7 +341,7 @@ function renderDay(){
  $('#dayInfo').innerHTML=list.map(([id,s,r])=>`<span class="pill">${EX[id].n} · ${s}x${r}</span>`).join('');
  session={plan:planKey,day,exercises:list.map(([id,s,r,rest])=>({id,sets:Array.from({length:s},()=>({reps:'',kg:'',done:false})),target:r,rest}))};
  $('#exList').innerHTML=session.exercises.map((e,ei)=>{const x=EX[e.id],last=lastFor(e.id);
-  return `<div class="ex">${foto(e.id)}<h3>${ei+1}. ${x.n}</h3><span class="badge b-${EQ[e.id]||'corpo'}">${{halter:'🏋️ Halter',elastico:'🟢 Elástico',corpo:'🧍 Peso do corpo'}[EQ[e.id]||'corpo']}</span><div class="muted">${x.m} · meta ${e.sets.length} séries de ${e.target} · descanso ${e.rest}s</div>
+  return `<div class="ex">${foto(e.id)}<h3>${ei+1}. ${x.n}</h3><span class="badge b-${EQ[e.id]||'corpo'}">${{halter:'🏋️ Halter',elastico:'🟢 Elástico',corpo:'🧍 Peso do corpo'}[EQ[e.id]||'corpo']}</span> <span class="badge b-sembanco">🚫 Sem banco</span><div class="muted">${x.m} · meta ${e.sets.length} séries de ${e.target} · descanso ${e.rest}s</div>
   <p>${x.d}</p><p class="muted">${x.a}</p>
   ${last?`<p class="muted">Última vez: ${last.sets.map(s=>`${s.reps||'-'}x${s.kg||'-'}kg`).join(' · ')}</p>`:''}
   ${e.sets.map((s,si)=>`<div class="set"><span>Série ${si+1}</span>
