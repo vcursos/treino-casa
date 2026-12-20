@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Treino em Casa — Halteres e Elástico</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+header{padding:18px 16px 8px}h1{margin:0;font-size:26px}.sub{color:#94a3b8;margin-top:4px}
+main{padding:12px 14px 96px;max-width:760px;margin:auto}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px;margin:12px 0}
+button,input,select,textarea{font:inherit;border-radius:12px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;padding:12px}
+button{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700;cursor:pointer;min-height:48px}
+button.sec{background:#334155;border-color:#475569}button.ok{background:#16a34a;border-color:#16a34a}button.danger{background:#b91c1c;border-color:#b91c1c}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:#020617;border-top:1px solid #334155;display:flex;z-index:5}
+nav button{flex:1;background:none;border:0;border-radius:0;color:#cbd5e1;font-size:13px;padding:10px 2px}nav button.on{color:#60a5fa}
+.hidden{display:none!important}.muted{color:#94a3b8}.big{font-size:42px;font-weight:800;text-align:center}
+.ex{border-top:1px solid #334155;padding:14px 0}.ex:first-child{border-top:0}
+.set{display:grid;grid-template-columns:52px 1fr 1fr 52px;gap:8px;align-items:center;margin:8px 0}
+.set input{width:100%;text-align:center}.chk{width:48px;height:48px;font-size:20px;padding:0}.chk.done{background:#16a34a}
+label{display:block;margin:10px 0 4px;color:#cbd5e1}input,select,textarea{width:100%}
+canvas{width:100%;height:220px;background:#0f172a;border-radius:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
+.pill{display:inline-block;background:#334155;border-radius:999px;padding:4px 10px;margin:2px;font-size:13px}
+.goal{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #334155}.goal span{flex:1}.goal.done span{text-decoration:line-through;color:#94a3b8}
+</style>
+</head>
+<body>
+<header><h1>🏋️ Treino em Casa</h1><div class="sub">Halteres pequenos + elástico · sem banco · chão, parede e cadeira</div></header>
+<main>
+<section id="tab-treino">
+ <div class="card"><h2>Escolha seu objetivo</h2>
+  <div class="row" id="plans"></div>
+  <p class="muted" id="planDesc"></p>
+  <label>Treino do dia</label><select id="daySel"></select>
+  <div id="dayInfo"></div>
+ </div>
+ <div class="card"><h2>⏱️ Cronômetro do treino</h2><div class="big" id="clock">00:00</div>
+  <div class="row"><button id="startBtn">▶ Iniciar treino</button><button class="sec" id="pauseBtn">⏸ Pausar</button></div>
+  <h3>Descanso</h3><div class="big" id="restClock">01:00</div>
+  <div class="row"><button class="sec" data-rest="30">30s</button><button class="sec" data-rest="60">60s</button><button class="sec" data-rest="90">90s</button><button class="sec" data-rest="120">2min</button></div>
+ </div>
+ <div class="card"><h2>Exercícios</h2><p class="muted">Anote repetições e peso de cada série e toque ✓ ao terminar. Sem halter suficiente? Desça em 3 segundos, pause 1s e chegue a 1–3 repetições da falha.</p><div id="exList"></div>
+  <button class="ok" id="finishBtn" style="width:100%">✅ Finalizar e salvar treino</button>
+ </div>
+ <div class="card"><h2>Como progredir</h2><p>Quando bater o topo das repetições em todas as séries com boa forma, na próxima vez: +1–2 repetições, ou elástico mais forte/mais curto, ou mais peso, ou variante unilateral/mais lenta. Só uma coisa por vez.</p>
+ <p class="muted">Aqueça 5 min (marcha no lugar, círculos de braço, agachamentos leves). Pare se houver dor aguda, tontura ou falta de ar incomum. Isto não substitui orientação médica/profissional.</p></div>
+</section>
+
+<section id="tab-objetivos" class="hidden">
+ <div class="card"><h2>🎯 Meus objetivos</h2>
+  <label>Novo objetivo</label><input id="goalText" placeholder="Ex.: treinar 3x por semana por 8 semanas">
+  <label>Data alvo</label><input id="goalDate" type="date">
+  <p><button id="addGoal" style="width:100%">Adicionar objetivo</button></p>
+  <div id="goalList"></div>
+ </div>
+</section>
+
+<section id="tab-evolucao" class="hidden">
+ <div class="card"><h2>📈 Evolução</h2>
+  <label>Exercício</label><select id="evoSel"></select>
+  <canvas id="evoChart" width="700" height="440"></canvas>
+  <p class="muted">Gráfico: maior peso registrado por treino (kg). Para elástico, anote um número de referência da tensão.</p>
+  <div id="stats"></div>
+ </div>
+ <div class="card"><h2>Histórico</h2><div id="history"></div></div>
+</section>
+
+<section id="tab-medidas" class="hidden">
+ <div class="card"><h2>📏 Medidas corporais</h2>
+  <label>Data</label><input id="mDate" type="date">
+  <div class="row"><div><label>Peso (kg)</label><input id="mPeso" type="number" step="0.1" inputmode="decimal"></div>
+  <div><label>Peito (cm)</label><input id="mPeito" type="number" step="0.1" inputmode="decimal"></div></div>
+  <div class="row"><div><label>Braço (cm)</label><input id="mBraco" type="number" step="0.1" inputmode="decimal"></div>
+  <div><label>Cintura (cm)</label><input id="mCintura" type="number" step="0.1" inputmode="decimal"></div></div>
+  <div class="row"><div><label>Quadril (cm)</label><input id="mQuadril" type="number" step="0.1" inputmode="decimal"></div>
+  <div><label>Coxa (cm)</label><input id="mCoxa" type="number" step="0.1" inputmode="decimal"></div></div>
+  <p><button id="saveMeasure" style="width:100%">Salvar medidas</button></p>
+  <label>Ver evolução de</label><select id="mSel"><option value="peso">Peso</option><option value="peito">Peito</option><option value="braco">Braço</option><option value="cintura">Cintura</option><option value="quadril">Quadril</option><option value="coxa">Coxa</option></select>
+  <canvas id="mChart" width="700" height="440"></canvas>
+  <div id="mTable"></div>
+ </div>
+</section>
+
+<section id="tab-ajustes" class="hidden">
+ <div class="card"><h2>⚙️ Dados</h2><p class="muted">Tudo fica salvo neste aparelho (localStorage), sem conta e funciona offline depois de abrir uma vez.</p>
+  <div class="row"><button id="exportBtn">⬇ Exportar dados</button><button class="sec" id="importBtn">⬆ Importar</button></div>
+  <input id="importFile" type="file" accept="application/json" class="hidden">
+  <p><button class="danger" id="wipeBtn" style="width:100%">Apagar todos os dados</button></p>
+ </div>
+ <div class="card"><h2>Instalar no celular</h2><p>No Chrome/Android: menu ⋮ → “Adicionar à tela inicial / Instalar app”. No iPhone/Safari: Compartilhar → “Adicionar à Tela de Início”.</p></div>
+</section>
+</main>
+<nav>
+ <button data-tab="treino" class="on">🏋️<br>Treino</button>
+ <button data-tab="objetivos">🎯<br>Objetivos</button>
+ <button data-tab="evolucao">📈<br>Evolução</button>
+ <button data-tab="medidas">📏<br>Medidas</button>
+ <button data-tab="ajustes">⚙️<br>Dados</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('tc_'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('tc_'+k,JSON.stringify(v))}};
+// Exercícios: nome, músculo, como fazer (sem banco), alternativa
+const EX={
+ supinoChao:{n:'Supino no chão com halteres',m:'Peito/tríceps',d:'Deitado de costas no chão, joelhos dobrados. Desça os halteres até os cotovelos tocarem o chão e empurre para cima.',a:'Alternativa elástico: elástico atrás das costas, empurrar à frente; ou flexão de braço.'},
+ flexao:{n:'Flexão de braço',m:'Peito/ombros/tríceps',d:'Mãos sob os ombros, corpo reto. Desça controlado e empurre. Fácil: mãos numa cadeira/parede. Difícil: pés numa cadeira ou mochila nas costas.',a:'Alternativa: supino no chão com halteres.'},
+ crucifixoChao:{n:'Crucifixo no chão',m:'Peito',d:'Deitado, halteres acima do peito, abra os braços com cotovelos levemente dobrados até quase tocar o chão e feche apertando o peito.',a:'Alternativa elástico: abertura em pé com elástico preso atrás.'},
+ remadaSerrote:{n:'Remada serrote (1 braço)',m:'Costas/bíceps',d:'Uma mão apoiada numa cadeira firme, costas retas. Puxe o halter em direção ao quadril, cotovelo perto do corpo, desça devagar.',a:'Alternativa elástico: remada com elástico preso na porta/ao pé.'},
+ remadaElastico:{n:'Remada com elástico',m:'Costas/bíceps',d:'Elástico preso à frente (porta) ou sob os pés sentado. Puxe as mãos às costelas apertando as escápulas, volte devagar.',a:'Alternativa halter: remada curvada com dois halteres.'},
+ remadaCurvada:{n:'Remada curvada com halteres',m:'Costas',d:'Em pé, quadril para trás, tronco inclinado e costas retas. Puxe os halteres à barriga e desça controlado.',a:'Alternativa elástico: remada com elástico sob os pés.'},
+ puxadaElastico:{n:'Puxada com elástico (porta)',m:'Costas (dorsal)',d:'Elástico preso alto na porta, de joelhos ou sentado. Puxe as mãos em direção ao peito, cotovelos para baixo.',a:'Sem porta: remada serrote pesada.'},
+ desenvolvimento:{n:'Desenvolvimento de ombros',m:'Ombros/tríceps',d:'Sentado numa cadeira ou em pé. Halteres na altura das orelhas, empurre acima da cabeça sem arquear as costas.',a:'Alternativa elástico: pisar no elástico e empurrar acima da cabeça.'},
+ elevacaoLateral:{n:'Elevação lateral',m:'Ombros (lateral)',d:'Halteres ao lado do corpo, eleve até a altura dos ombros com cotovelos levemente dobrados. Desça devagar, sem balançar.',a:'Alternativa elástico: pisar no elástico e elevar os braços.'},
+ elevacaoFrontal:{n:'Elevação frontal',m:'Ombros (frontal)',d:'Eleve um halter de cada vez à frente até a altura dos ombros.',a:'Alternativa elástico sob os pés.'},
+ roscaDireta:{n:'Rosca direta',m:'Bíceps',d:'Cotovelos fixos ao lado do corpo, suba os halteres apertando o bíceps e desça controlado.',a:'Alternativa elástico: pisar no elástico e fazer rosca.'},
+ roscaMartelo:{n:'Rosca martelo',m:'Bíceps/antebraço',d:'Palmas viradas uma para a outra durante todo o movimento.',a:'Alternativa elástico com pegada neutra.'},
+ roscaConcentrada:{n:'Rosca concentrada',m:'Bíceps',d:'Sentado, cotovelo apoiado na parte interna da coxa. Suba o halter apertando o bíceps.',a:'Alternativa elástico preso ao pé.'},
+ tricepsTesta:{n:'Tríceps testa no chão',m:'Tríceps',d:'Deitado, halteres acima da testa. Dobre só os cotovelos descendo ao lado da cabeça e estenda.',a:'Alternativa elástico: extensão acima da cabeça.'},
+ tricepsFrances:{n:'Tríceps francês (acima da cabeça)',m:'Tríceps',d:'Um halter com as duas mãos atrás da cabeça, estenda os cotovelos para cima.',a:'Alternativa elástico preso atrás/abaixo.'},
+ mergulhoCadeira:{n:'Mergulho na cadeira',m:'Tríceps/peito',d:'Mãos na borda de cadeira firme atrás de você, desça dobrando os cotovelos e empurre. Pernas esticadas = mais difícil.',a:'Alternativa: flexão com mãos juntas (diamante).'},
+ agachamento:{n:'Agachamento com halteres',m:'Pernas/glúteos',d:'Halteres ao lado do corpo ou um no peito (goblet). Desça como sentar numa cadeira, joelhos na linha dos pés, suba empurrando o chão.',a:'Alternativa elástico: agachamento pisando no elástico, pontas nos ombros.'},
+ afundo:{n:'Afundo (passada)',m:'Pernas/glúteos',d:'Passo à frente, desça até o joelho de trás quase tocar o chão e volte. Alterne ou faça tudo de um lado.',a:'Sem peso e mais lento se faltar carga.'},
+ bulgaro:{n:'Agachamento búlgaro',m:'Pernas/glúteos',d:'Pé de trás apoiado numa cadeira, desça com a perna da frente. Muito eficaz com pouco peso.',a:'Sem cadeira: afundo parado (split squat).'},
+ stiff:{n:'Stiff / terra romeno com halteres',m:'Posterior/glúteos',d:'Joelhos quase retos, quadril para trás, halteres deslizando pelas pernas até sentir alongar atrás da coxa. Suba apertando os glúteos.',a:'Alternativa elástico sob os pés, mesmo movimento.'},
+ ponteGluteo:{n:'Ponte de glúteo no chão',m:'Glúteos',d:'Deitado, pés no chão, eleve o quadril apertando os glúteos 1s no topo. Halter sobre o quadril para dificultar.',a:'Uma perna só = bem mais difícil.'},
+ elevacaoQuadrilCadeira:{n:'Elevação de quadril na cadeira',m:'Glúteos',d:'Costas apoiadas na borda da cadeira, halter no quadril, eleve até alinhar tronco e coxas.',a:'Alternativa: ponte no chão.'},
+ panturrilha:{n:'Panturrilha em pé',m:'Panturrilhas',d:'Halteres nas mãos, suba na ponta dos pés, pause 1s e desça devagar. Um degrau aumenta a amplitude.',a:'Uma perna só para dificultar.'},
+ terraSumo:{n:'Levantamento terra sumô',m:'Pernas/glúteos/costas',d:'Pés afastados, um halter entre as pernas com as duas mãos. Desça com costas retas e suba empurrando o chão.',a:'Alternativa elástico sob os pés.'},
+ prancha:{n:'Prancha',m:'Abdômen/core',d:'Antebraços no chão, corpo reto, aperte abdômen e glúteos. Anote os segundos nas repetições.',a:'Joelhos no chão = mais fácil.'},
+ deadBug:{n:'Dead bug',m:'Abdômen/core',d:'Deitado, braços para cima e joelhos a 90°. Estenda braço e perna opostos sem tirar a lombar do chão.',a:'Só pernas = mais fácil.'},
+ abdominal:{n:'Abdominal no chão',m:'Abdômen',d:'Deitado, joelhos dobrados, suba o tronco enrolando, sem puxar o pescoço.',a:'Com halter leve no peito para dificultar.'},
+ mountain:{n:'Alpinista (mountain climber)',m:'Core/condicionamento',d:'Posição de flexão, traga os joelhos ao peito alternando rápido, quadril estável.',a:'Devagar = mais fácil.'},
+ polichinelo:{n:'Polichinelo',m:'Condicionamento',d:'Salte abrindo braços e pernas e volte. Anote repetições ou segundos.',a:'Sem salto, passo lateral = baixo impacto.'},
+ farmer:{n:'Caminhada do fazendeiro',m:'Pegada/core/pernas',d:'Halter pesado em cada mão, caminhe devagar e ereto pelo espaço que tiver. Anote segundos.',a:'Parado segurando = isometria de pegada.'},
+ facePull:{n:'Face pull com elástico',m:'Ombros posteriores/costas',d:'Elástico preso na altura do rosto, puxe em direção à testa abrindo os cotovelos.',a:'Alternativa halter: crucifixo invertido curvado.'},
+ crucifixoInvertido:{n:'Crucifixo invertido curvado',m:'Ombros posteriores',d:'Tronco inclinado, abra os halteres para os lados apertando as escápulas.',a:'Alternativa elástico: face pull.'}
+};
+// planos: dias com [exercicio, series, reps, descansoSeg]
+const PLANS={
+ hipertrofia:{n:'💪 Hipertrofia',d:'4 dias/semana (ex.: seg, ter, qui, sex). Séries perto da falha (sobrar 1–3 reps). Descanso 60–90s.',days:{
+  'A · Peito + Tríceps':[['supinoChao',4,'8-15',90],['flexao',3,'máx-2',60],['crucifixoChao',3,'10-15',60],['tricepsTesta',3,'10-15',60],['mergulhoCadeira',2,'10-15',60]],
+  'B · Costas + Bíceps':[['remadaSerrote',4,'8-12/lado',90],['puxadaElastico',3,'10-15',60],['remadaElastico',3,'12-15',60],['facePull',2,'12-15',45],['roscaDireta',3,'10-15',60],['roscaMartelo',2,'10-12',45]],
+  'C · Pernas + Glúteos':[['agachamento',4,'8-15',90],['bulgaro',3,'8-12/lado',90],['stiff',3,'10-15',90],['ponteGluteo',3,'12-20',60],['panturrilha',4,'12-20',45]],
+  'D · Ombros + Braços + Core':[['desenvolvimento',4,'8-12',90],['elevacaoLateral',3,'12-20',45],['crucifixoInvertido',3,'12-15',45],['roscaConcentrada',2,'10-12/lado',45],['tricepsFrances',3,'10-15',60],['prancha',3,'30-60s',45]]}},
+ forca:{n:'🏋️ Força',d:'3 dias/semana corpo todo (ex.: seg, qua, sex), dias alternados. Carga maior, descanso 2min nos básicos.',days:{
+  'Corpo todo A':[['agachamento',4,'5-8',120],['supinoChao',4,'5-8',120],['remadaSerrote',4,'6-10/lado',90],['stiff',3,'6-10',120],['prancha',3,'30-60s',60]],
+  'Corpo todo B':[['terraSumo',4,'5-8',120],['desenvolvimento',4,'5-8',120],['remadaCurvada',4,'6-10',90],['afundo',3,'6-10/lado',90],['deadBug',3,'8/lado',45]],
+  'Corpo todo C':[['bulgaro',4,'6-10/lado',90],['flexao',4,'máx-2',90],['puxadaElastico',4,'8-12',90],['elevacaoQuadrilCadeira',3,'8-12',90],['farmer',3,'30-45s',60]]}},
+ emagrecer:{n:'🔥 Emagrecimento / Condicionamento',d:'3 dias/semana em circuito: faça os exercícios em sequência, descanso curto (30–45s) e 2min entre voltas. Combine com caminhada diária e alimentação adequada.',days:{
+  'Circuito A (3 voltas)':[['agachamento',3,'12-15',30],['flexao',3,'8-15',30],['remadaElastico',3,'12-15',30],['ponteGluteo',3,'15',30],['mountain',3,'30s',45]],
+  'Circuito B (3 voltas)':[['afundo',3,'10/lado',30],['desenvolvimento',3,'10-12',30],['stiff',3,'12',30],['roscaDireta',2,'12',30],['polichinelo',3,'40s',45]],
+  'Circuito C (3 voltas)':[['terraSumo',3,'12',30],['supinoChao',3,'10-12',30],['remadaSerrote',3,'10/lado',30],['panturrilha',3,'15-20',30],['abdominal',3,'12-15',45]]}}
+};
+let planKey=store.get('plan','hipertrofia'), session=null, timer=null, secs=0, running=false, restTimer=null;
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.35);navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+function renderPlans(){
+ $('#plans').innerHTML=Object.entries(PLANS).map(([k,p])=>`<button class="${k===planKey?'':'sec'}" data-plan="${k}">${p.n}</button>`).join('');
+ $$('#plans button').forEach(b=>b.onclick=()=>{planKey=b.dataset.plan;store.set('plan',planKey);renderPlans()});
+ $('#planDesc').textContent=PLANS[planKey].d;
+ $('#daySel').innerHTML=Object.keys(PLANS[planKey].days).map(d=>`<option>${d}</option>`).join('');
+ renderDay();
+}
+function lastFor(exId){const h=store.get('history',[]);for(let i=h.length-1;i>=0;i--){const e=h[i].exercises.find(x=>x.id===exId);if(e)return e}return null}
+function renderDay(){
+ const day=$('#daySel').value, list=PLANS[planKey].days[day];
+ $('#dayInfo').innerHTML=list.map(([id,s,r])=>`<span class="pill">${EX[id].n} · ${s}x${r}</span>`).join('');
+ session={plan:planKey,day,exercises:list.map(([id,s,r,rest])=>({id,sets:Array.from({length:s},()=>({reps:'',kg:'',done:false})),target:r,rest}))};
+ $('#exList').innerHTML=session.exercises.map((e,ei)=>{const x=EX[e.id],last=lastFor(e.id);
+  return `<div class="ex"><h3>${ei+1}. ${x.n}</h3><div class="muted">${x.m} · meta ${e.sets.length} séries de ${e.target} · descanso ${e.rest}s</div>
+  <p>${x.d}</p><p class="muted">${x.a}</p>
+  ${last?`<p class="muted">Última vez: ${last.sets.map(s=>`${s.reps||'-'}x${s.kg||'-'}kg`).join(' · ')}</p>`:''}
+  ${e.sets.map((s,si)=>`<div class="set"><span>Série ${si+1}</span>
+   <input inputmode="numeric" placeholder="reps" value="${s.reps}" onchange="upd(${ei},${si},'reps',this.value)">
+   <input inputmode="decimal" placeholder="kg" value="${s.kg}" onchange="upd(${ei},${si},'kg',this.value)">
+   <button class="chk sec" onclick="doneSet(this,${ei},${si},${e.rest})">✓</button></div>`).join('')}</div>`}).join('');
+}
+window.upd=(ei,si,f,v)=>{session.exercises[ei].sets[si][f]=v};
+window.doneSet=(btn,ei,si,rest)=>{const s=session.exercises[ei].sets[si];s.done=!s.done;btn.classList.toggle('done',s.done);if(s.done)startRest(rest)};
+function startRest(s){clearInterval(restTimer);let left=s;$('#restClock').textContent=fmt(left);
+ restTimer=setInterval(()=>{left--;$('#restClock').textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(restTimer);beep()}},1000)}
+$$('[data-rest]').forEach(b=>b.onclick=()=>startRest(+b.dataset.rest));
+$('#daySel').onchange=renderDay;
+$('#startBtn').onclick=()=>{if(running)return;running=true;timer=setInterval(()=>{secs++;$('#clock').textContent=fmt(secs)},1000)};
+$('#pauseBtn').onclick=()=>{running=false;clearInterval(timer)};
+$('#finishBtn').onclick=()=>{
+ const h=store.get('history',[]);
+ h.push({date:new Date().toISOString(),plan:PLANS[session.plan].n,day:session.day,duration:secs,exercises:session.exercises});
+ store.set('history',h);running=false;clearInterval(timer);secs=0;$('#clock').textContent='00:00';
+ alert('Treino salvo! 💪 Veja em Evolução.');renderEvo();renderDay();
+};
+// objetivos
+function renderGoals(){const g=store.get('goals',[]);
+ $('#goalList').innerHTML=g.length?g.map((x,i)=>`<div class="goal ${x.done?'done':''}"><button class="chk sec ${x.done?'done':''}" onclick="togGoal(${i})">✓</button><span>${x.text}${x.date?' · até '+x.date:''}</span><button class="sec" onclick="delGoal(${i})">🗑</button></div>`).join(''):'<p class="muted">Nenhum objetivo ainda. Ex.: “Treinar 3x/semana por 8 semanas”, “Chegar a 15 flexões seguidas”, “Perder 3 kg em 2 meses”.</p>'}
+window.togGoal=i=>{const g=store.get('goals',[]);g[i].done=!g[i].done;store.set('goals',g);renderGoals()};
+window.delGoal=i=>{const g=store.get('goals',[]);g.splice(i,1);store.set('goals',g);renderGoals()};
+$('#addGoal').onclick=()=>{const t=$('#goalText').value.trim();if(!t)return;const g=store.get('goals',[]);g.push({text:t,date:$('#goalDate').value,done:false});store.set('goals',g);$('#goalText').value='';renderGoals()};
+// gráficos
+function chart(cv,pts,label){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.fillStyle='#94a3b8';c.font='22px system-ui';
+ if(pts.length<1){c.fillText('Sem dados ainda — registre para ver a evolução.',20,60);return}
+ const vals=pts.map(p=>p.v),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*.15||1;
+ const X=i=>50+i*(cv.width-90)/Math.max(pts.length-1,1),Y=v=>cv.height-50-((v-(min-pad))/((max+pad)-(min-pad)))*(cv.height-110);
+ c.strokeStyle='#475569';c.beginPath();c.moveTo(50,20);c.lineTo(50,cv.height-50);c.lineTo(cv.width-30,cv.height-50);c.stroke();
+ c.strokeStyle='#60a5fa';c.lineWidth=4;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(X(i),Y(p.v)):c.moveTo(X(i),Y(p.v)));c.stroke();
+ c.fillStyle='#e2e8f0';pts.forEach((p,i)=>{c.beginPath();c.arc(X(i),Y(p.v),6,0,7);c.fill();c.fillText(p.v,X(i)-12,Y(p.v)-14);c.fillText(p.l.slice(5),X(i)-22,cv.height-18)});
+ c.fillText(label,55,32)}
+function renderEvo(){
+ const h=store.get('history',[]),ids=[...new Set(h.flatMap(x=>x.exercises.map(e=>e.id)))];
+ $('#evoSel').innerHTML=(ids.length?ids:Object.keys(EX)).map(id=>`<option value="${id}">${EX[id].n}</option>`).join('');
+ const draw=()=>{const id=$('#evoSel').value,pts=[];
+  h.forEach(x=>{const e=x.exercises.find(e=>e.id===id);if(e){const kg=Math.max(0,...e.sets.map(s=>parseFloat(s.kg)||0));if(kg)pts.push({v:kg,l:x.date.slice(0,10)})}});
+  chart($('#evoChart'),pts,'Maior peso (kg)')};
+ $('#evoSel').onchange=draw;draw();
+ const vol=h.reduce((a,x)=>a+x.exercises.reduce((b,e)=>b+e.sets.reduce((c,s)=>c+(parseFloat(s.reps)||0)*(parseFloat(s.kg)||0),0),0),0);
+ $('#stats').innerHTML=`<p><span class="pill">Treinos salvos: ${h.length}</span><span class="pill">Volume total: ${Math.round(vol)} kg</span></p>`;
+ $('#history').innerHTML=h.length?[...h].reverse().map(x=>`<p><b>${x.date.slice(0,10)}</b> · ${x.plan} · ${x.day} · ${fmt(x.duration||0)}<br><span class="muted">${x.exercises.map(e=>EX[e.id].n+': '+e.sets.filter(s=>s.reps).map(s=>s.reps+'x'+(s.kg||'-')+'kg').join(', ')).join(' | ')}</span></p>`).join(''):'<p class="muted">Nenhum treino salvo ainda.</p>';
+}
+// medidas
+$('#mDate').value=new Date().toISOString().slice(0,10);
+function renderMeasures(){const ms=store.get('measures',[]),k=$('#mSel').value;
+ chart($('#mChart'),ms.filter(m=>m[k]).map(m=>({v:+m[k],l:m.date})),$('#mSel').selectedOptions[0].text);
+ $('#mTable').innerHTML=ms.length?`<table><tr><th>Data</th><th>Peso</th><th>Peito</th><th>Braço</th><th>Cintura</th><th>Quadril</th><th>Coxa</th></tr>${[...ms].reverse().map(m=>`<tr><td>${m.date}</td><td>${m.peso||'-'}</td><td>${m.peito||'-'}</td><td>${m.braco||'-'}</td><td>${m.cintura||'-'}</td><td>${m.quadril||'-'}</td><td>${m.coxa||'-'}</td></tr>`).join('')}</table>`:'<p class="muted">Nenhuma medida ainda. Meça sempre no mesmo horário, a cada 2–4 semanas.</p>'}
+$('#mSel').onchange=renderMeasures;
+$('#saveMeasure').onclick=()=>{const ms=store.get('measures',[]),m={date:$('#mDate').value};
+ ['Peso','Peito','Braco','Cintura','Quadril','Coxa'].forEach(f=>m[f.toLowerCase()]=$('#m'+f).value);
+ const i=ms.findIndex(x=>x.date===m.date);i>=0?ms[i]=m:ms.push(m);ms.sort((a,b)=>a.date.localeCompare(b.date));
+ store.set('measures',ms);renderMeasures();alert('Medidas salvas! 📏')};
+// dados
+$('#exportBtn').onclick=()=>{const data={};Object.keys(localStorage).filter(k=>k.startsWith('tc_')).forEach(k=>data[k]=localStorage.getItem(k));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='treino-casa-dados.json';a.click()};
+$('#importBtn').onclick=()=>$('#importFile').click();
+$('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);Object.entries(d).forEach(([k,v])=>localStorage.setItem(k,v));location.reload()})};
+$('#wipeBtn').onclick=()=>{if(confirm('Apagar todos os dados do app neste aparelho?')){Object.keys(localStorage).filter(k=>k.startsWith('tc_')).forEach(k=>localStorage.removeItem(k));location.reload()}};
+// abas
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ ['treino','objetivos','evolucao','medidas','ajustes'].forEach(t=>$('#tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+ if(b.dataset.tab==='evolucao')renderEvo();if(b.dataset.tab==='medidas')renderMeasures();if(b.dataset.tab==='objetivos')renderGoals()});
+renderPlans();renderGoals();renderEvo();renderMeasures();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
