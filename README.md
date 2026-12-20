@@ -33,3 +33,12 @@ Não substitui orientação médica ou de profissional de educação física.
 
 Settings → Pages → Source: *Deploy from a branch* → Branch: `main` / `(root)` → Save.
 O app fica em `https://vcursos.github.io/treino-casa/`.
+
+## Fotos de execução
+
+As fotos de início/fim de cada exercício (pasta `img/`) vêm da base livre
+[free-exercise-db](https://github.com/yuhonas/free-exercise-db), publicada sob
+**The Unlicense** (domínio público): cópia, modificação e distribuição livres,
+para qualquer fim. As imagens foram redimensionadas para no máximo 640 px de
+largura. Onde não havia o exercício exato (ex.: versão com elástico), usa-se a
+foto do movimento equivalente, sinalizada no app.
