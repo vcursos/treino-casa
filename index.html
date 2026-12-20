@@ -17,7 +17,8 @@ button{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700;cursor
 button.sec{background:#334155;border-color:#475569}button.ok{background:#16a34a;border-color:#16a34a}button.danger{background:#b91c1c;border-color:#b91c1c}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
 nav{position:fixed;left:0;right:0;bottom:0;background:#020617;border-top:1px solid #334155;display:flex;z-index:5}
-nav button{flex:1;background:none;border:0;border-radius:0;color:#cbd5e1;font-size:13px;padding:10px 2px}nav button.on{color:#60a5fa}
+nav button{flex:1;background:none;border:0;border-radius:0;color:#cbd5e1;font-size:12px;padding:10px 1px}
+.tip h3{margin:0 0 6px}.tip p{margin:6px 0}nav button.on{color:#60a5fa}
 .hidden{display:none!important}.muted{color:#94a3b8}.big{font-size:42px;font-weight:800;text-align:center}
 .ex{border-top:1px solid #334155;padding:14px 0}.ex:first-child{border-top:0}
 .set{display:grid;grid-template-columns:52px 1fr 1fr 52px;gap:8px;align-items:center;margin:8px 0}
@@ -101,6 +102,28 @@ a.vid{color:#60a5fa;font-weight:700}
  </div>
 </section>
 
+<section id="tab-dicas" class="hidden">
+ <div class="card"><h2>💡 Dicas para suplementar o treino</h2>
+  <p>Resultado em casa vem da soma de quatro pilares: <b>treino, alimentação, descanso e hidratação</b>. Suplemento é só um empurrão — nenhum pó compensa treino fraco, pouca comida ou noites mal dormidas.</p>
+  <p class="muted">Inspirado no post de <a class="vid" href="https://www.instagram.com/p/DhIS7ljI4iu/" target="_blank" rel="noopener">@gestoresiliente (Kelvin Ferreira) no Instagram</a>, reescrito com palavras próprias. As promessas de misturas caseiras que circulam em posts assim não têm comprovação — aqui ficam só as dicas seguras.</p>
+ </div>
+ <div class="card tip"><h3>🏋️ Pilar 1 — Treino com desafio</h3>
+  <p>Treinar é o básico; o que faz o músculo crescer é <b>intensidade com boa execução e progressão constante</b>: chegue a 1–3 repetições da falha, anote reps e peso no app e tente superar um pouquinho a cada semana (mais reps, elástico mais forte, descida mais lenta).</p></div>
+ <div class="card tip"><h3>🍗 Pilar 2 — Alimentação e proteína</h3>
+  <p>Construir músculo pede combustível: proteína em todas as refeições (frango, ovos, peixe, carne, iogurte, feijão/lentilha) e carboidratos para ter energia (arroz, batata, aveia, pão, frutas). Uma referência geral muito usada é cerca de <b>1,6–2,2 g de proteína por kg de peso corporal ao dia</b> para quem treina força — ajuste com um profissional se tiver alguma condição de saúde.</p>
+  <p class="muted">Whey protein é só proteína em pó prática para bater a meta do dia; não é obrigatório nem mágico — comida de verdade faz o mesmo papel.</p></div>
+ <div class="card tip"><h3>😴 Pilar 3 — Descanso e sono</h3>
+  <p>O crescimento acontece na recuperação, não durante o treino. Mire <b>7–9 horas de sono</b>, dê cerca de 48h antes de repetir o mesmo grupo muscular com força e não tenha vergonha de um dia leve quando o corpo pedir.</p></div>
+ <div class="card tip"><h3>💧 Pilar 4 — Hidratação</h3>
+  <p>Água é fundamento: beba ao longo do dia, leve uma garrafa para o treino e reponha depois. Desidratação derruba força, rendimento e recuperação. Urina amarelo-clara costuma ser um bom sinal prático.</p></div>
+ <div class="card tip"><h3>🥄 Suplementos com mais evidência</h3>
+  <p><b>Creatina monohidratada</b> é o suplemento mais estudado para força e massa muscular; o uso geral mais comum é 3–5 g por dia, todos os dias, com água — sem precisar de fase de carga. <b>Cafeína</b> antes do treino pode ajudar no foco/energia, mas atrapalha o sono se for tarde e não é para todo mundo (ansiedade, pressão, coração).</p>
+  <p class="muted">Alimentos naturais como beterraba, gengibre, maca, guaraná e moringa podem fazer parte de uma alimentação variada, mas não há prova de que misturas caseiras deles aumentem testosterona, desempenho sexual ou transformem o físico em poucos dias. Desconfie de promessa milagrosa e de “desafio” que pede para comentar palavra-chave para vender algo.</p></div>
+ <div class="card tip"><h3>📅 Constância vence intensidade isolada</h3>
+  <p>Um plano simples feito 3–4x por semana por meses ganha de um mês perfeito seguido de abandono. Use os <b>Objetivos</b> e a <b>Evolução</b> do app: marque o treino, registre as medidas a cada 2–4 semanas e compare com você mesmo, não com foto de rede social.</p>
+  <p class="muted">⚠️ Estas dicas são gerais e educativas, não substituem médico, nutricionista ou profissional de educação física. Se usa medicamentos, tem pressão alta, problema renal, cardíaco ou qualquer condição, fale com um profissional antes de suplementar.</p></div>
+</section>
+
 <section id="tab-ajustes" class="hidden">
  <div class="card"><h2>⚙️ Dados</h2><p class="muted">Tudo fica salvo neste aparelho (localStorage), sem conta e funciona offline depois de abrir uma vez.</p>
   <div class="row"><button id="exportBtn">⬇ Exportar dados</button><button class="sec" id="importBtn">⬆ Importar</button></div>
@@ -115,6 +138,7 @@ a.vid{color:#60a5fa;font-weight:700}
  <button data-tab="objetivos">🎯<br>Objetivos</button>
  <button data-tab="evolucao">📈<br>Evolução</button>
  <button data-tab="medidas">📏<br>Medidas</button>
+ <button data-tab="dicas">💡<br>Dicas</button>
  <button data-tab="ajustes">⚙️<br>Dados</button>
 </nav>
 <script>
@@ -316,7 +340,7 @@ $('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().th
 $('#wipeBtn').onclick=()=>{if(confirm('Apagar todos os dados do app neste aparelho?')){Object.keys(localStorage).filter(k=>k.startsWith('tc_')).forEach(k=>localStorage.removeItem(k));location.reload()}};
 // abas
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));
- ['treino','objetivos','evolucao','medidas','ajustes'].forEach(t=>$('#tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+ ['treino','objetivos','evolucao','medidas','dicas','ajustes'].forEach(t=>$('#tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
  if(b.dataset.tab==='evolucao')renderEvo();if(b.dataset.tab==='medidas')renderMeasures();if(b.dataset.tab==='objetivos')renderGoals()});
 renderEquip();renderPlans();renderGoals();renderEvo();renderMeasures();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
